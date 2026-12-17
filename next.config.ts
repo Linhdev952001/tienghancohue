@@ -2,15 +2,6 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   turbopack: { root: process.cwd() },
-  async redirects() {
-    return [
-      {
-        source: "/study/games/synonym",
-        destination: "/study/grammar-games/synonym",
-        permanent: true,
-      },
-    ];
-  },
   outputFileTracingIncludes: {
     "/start": ["./app/data/exams/**/*.json"],
     "/reading/[id]": ["./app/data/exams/**/*.json"],

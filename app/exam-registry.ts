@@ -20,7 +20,15 @@ export const exams = [
 ] as const;
 
 export const supportedExamIds = new Set<string>(exams.map((exam) => exam.id));
+export type ExamCatalogEntry = (typeof exams)[number];
 
 export function isSupportedExam(examId: string) {
   return supportedExamIds.has(examId);
+}
+
+export function hasExamSection(examId: string, level: string, section: string) {
+  const exam = exams.find((item) => item.id === examId);
+  if (!exam) return false;
+  const key = `${level === "TOPIK I" ? "topik-i" : "topik-ii"}-${section === "듣기" || section === "listening" ? "listening" : "reading"}`;
+  return !("sections" in exam) || (exam.sections as readonly string[]).includes(key);
 }

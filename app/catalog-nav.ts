@@ -1,11 +1,4 @@
-export const catalogNavItems = [
-  { key: "exams", label: "기출문제", href: "/" },
-  { key: "study", label: "학습", href: "/study" },
-  { key: "vocabulary", label: "단어장", href: "/statistics?kind=vocabulary" },
-  { key: "flashcards", label: "FLASHCARD", href: "/study/flashcards" },
-] as const;
-
-export type CatalogNavKey = (typeof catalogNavItems)[number]["key"];
+export type CatalogNavKey = "exams";
 
 export const modeNavItems = [
   { key: "exam", label: "TOPIK Exam", href: "/" },

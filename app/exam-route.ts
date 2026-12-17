@@ -29,57 +29,6 @@ export function flowHref(
   return `/${path}?level=${levelParam}&section=${sectionParam}&exam=${examId}`;
 }
 
-export function studyHref() {
-  return "/study";
-}
-
-export function studyHanjaHref() {
-  return "/study/hanja";
-}
-
-export function studyHanjaLibraryHref() {
-  return "/study/hanja/library";
-}
-
-export function studyAnalyzeHref(examId: string, level: string, section: string) {
-  const { levelParam, sectionParam } = routeParts(level, section);
-  return `/study/analyze?exam=${examId}&level=${levelParam}&section=${sectionParam}`;
-}
-
-export function studyTypesHref(level: string, section: string) {
-  const { levelParam, sectionParam } = routeParts(level, section);
-  return `/study/types?level=${levelParam}&section=${sectionParam}`;
-}
-
-export function studyTypeHref(level: string, section: string, typeIndex: number) {
-  const { levelParam, sectionParam } = routeParts(level, section);
-  return `/study/types/${typeIndex}?level=${levelParam}&section=${sectionParam}`;
-}
-
-export function studyPracticeHref() {
-  return "/study/practice";
-}
-
-export function studyPracticePlayHref(level: string, section: string, typeIndex: number) {
-  const { levelParam, sectionParam } = routeParts(level, section);
-  return `/study/practice/play?level=${levelParam}&section=${sectionParam}&type=${typeIndex}`;
-}
-
-export function statisticsHref(
-  kind: "vocabulary" | "grammar",
-  examId: string,
-  level: string,
-  section: string,
-) {
-  const { examLevel, examSection } = routeParts(level, section);
-  return `/statistics?${new URLSearchParams({
-    kind,
-    exam: examId,
-    level: examLevel,
-    section: examSection,
-  }).toString()}`;
-}
-
 export async function examRouteParams(searchParams: RouteSearchParams) {
   const params = await searchParams;
   return {

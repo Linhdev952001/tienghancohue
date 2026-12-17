@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, BarChart3, BookOpenText, GraduationCap } from "lucide-react";
 import { getCatalogHeaderHeroClass, getCatalogMode, modeNavItems, type CatalogNavKey, type CatalogMode } from "./catalog-nav";
 import { exams as defaultExams } from "./exam-registry";
-import { examHasSection } from "@/lib/content/entities-model";
+import { hasExamSection } from "./exam-registry";
 import { getCatalogHeroAsset, mascotAssets, type MascotAsset } from "./mascot-assets";
 
 export const catalogTests = [
@@ -52,7 +52,7 @@ export function CatalogHeader({
   compact?: boolean;
   heroAsset?: MascotAsset;
 }) {
-  const heroAsset = customHeroAsset ?? getCatalogHeroAsset(active);
+  const heroAsset = customHeroAsset ?? getCatalogHeroAsset();
 
   return (
     <header className="catalog-header">
@@ -90,27 +90,10 @@ export function CatalogHeader({
 
 const footerNav = [
   {
-    title: "Học tập",
+    title: "Luyện thi",
     links: [
       { href: "/", label: "Luyện đề" },
-    ],
-  },
-  {
-    title: "Kho dữ liệu",
-    links: [
-      { href: "/statistics?kind=vocabulary", label: "Từ vựng" },
-      { href: "/statistics?kind=grammar", label: "Ngữ pháp" },
-      { href: "/study/flashcards", label: "Flashcard" },
-      { href: "/downloads", label: "Tải đề & sách" },
-    ],
-  },
-  {
-    title: "Hỗ trợ",
-    links: [
-      { href: "/study/analyze", label: "Phân tích đề" },
-      { href: "/study/hanja", label: "Từ Hán–Hàn" },
-      { href: "/study/hanja/library", label: "Thư viện Hán–Hàn" },
-      { href: "/donate", label: "Ủng hộ dự án" },
+      { href: "/topik/levels", label: "Chọn cấp độ" },
     ],
   },
 ] as const;
@@ -228,7 +211,7 @@ export function CatalogExamGrid({
   const renderCards = (items: typeof exams) => items.flatMap((exam) =>
     catalogTests
       .filter(test => !levelFilter || test.level === levelFilter)
-      .filter(test => examHasSection(exam, test.level, test.section))
+      .filter(test => hasExamSection(exam.id, test.level, test.section))
       .map((test) => (
         <article className={showVisual ? "grid min-w-0 grid-rows-[auto_auto_auto_auto] overflow-hidden rounded-[14px] border border-[#d9e7f8] bg-gradient-to-br from-white via-[#fffaff] to-[#fff0f6] p-[10px] shadow-[0_6px_14px_rgb(56_94_146_/_8%)] md:flex-[1_1_420px]" : "test-card"} key={`${exam.id}-${test.level}-${test.section}`}>
           {showVisual ? (

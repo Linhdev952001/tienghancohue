@@ -5,18 +5,13 @@ import type { ExamContent } from "@/lib/content/repository";
 import { ListeningGuide } from "./listening-guide";
 import { Sparkles } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import confetti from "canvas-confetti";
 import { CatalogExamGrid, CatalogFooter, CatalogHeader } from "./catalog-shell";
-import { LoginGate } from "@/components/login-gate";
-import { ExamProgressPanel } from "./exam-progress-panel";
 import { TopikLevelForecastPanel } from "./topik-level-forecast-panel";
-import { attemptStorageKey, examLoginNotice } from "./exam-progress";
 import { buildReadingGuidance } from "./exam-explanations";
 import { flowHref } from "./exam-route";
-import type { ExamCatalogEntry } from "@/lib/content/entities-model";
-import { playbackMediaPath } from "@/lib/media";
-import { signedUrl, useSignedMedia } from "@/lib/signed-media";
+import type { ExamCatalogEntry } from "./exam-registry";
 import { bindMediaRecovery, playHtmlMedia, prefersManualMediaStart } from "@/lib/media-playback";
 import {
   answerStorageKey,
@@ -69,30 +64,6 @@ function Catalog({
         subtitle="Nghe, đọc miễn phí với giải thích tiếng Việt"
       />
       <section className="catalog-content analysis-studio">
-        {/* <section className="mascot-home-welcome" aria-labelledby="home-welcome-title">
-          <div className="mascot-home-welcome-copy">
-            <span className="mascot-home-eyebrow">LUYỆN ĐÚNG · HỌC CHẮC · ĐẬU TOPIK</span>
-            <h2 id="home-welcome-title">Hôm nay bạn muốn bắt đầu từ đâu?</h2>
-            <p>Làm đề thật để kiểm tra năng lực, hoặc học từng kỹ năng cùng linh vật TOPIK.</p>
-          </div>
-          <nav className="mascot-home-shortcuts" aria-label="Bắt đầu học TOPIK">
-            <a className="mascot-home-shortcut is-primary" href="#exam-library">
-              <Headphones aria-hidden="true" />
-              <span><b>Luyện đề ngay</b><small>Mô phỏng đề thi thật</small></span>
-              <ArrowRight aria-hidden="true" />
-            </a>
-            <Link className="mascot-home-shortcut" href="/study">
-              <BookOpenText aria-hidden="true" />
-              <span><b>Học theo dạng</b><small>Rèn từng nhóm câu hỏi</small></span>
-              <ArrowRight aria-hidden="true" />
-            </Link>
-            <Link className="mascot-home-shortcut" href="/statistics?kind=vocabulary">
-              <ChartNoAxesCombined aria-hidden="true" />
-              <span><b>Kho kiến thức</b><small>Từ vựng và ngữ pháp</small></span>
-              <ArrowRight aria-hidden="true" />
-            </Link>
-          </nav>
-        </section> */}
         <header className="analysis-intro" aria-labelledby="exam-library-title" data-tour="exams" id="exam-library">
           <div>
             <p className="exam-analysis-kicker">
@@ -193,17 +164,6 @@ function examRoute(examId: string, level: string, section: string) {
   return `/${route}/${examId}?level=${levelParam}`;
 }
 
-function requireExamLogin(children: ReactNode) {
-  return (
-    <div className="exam-login-shell">
-      <LoginGate notice={examLoginNotice} detail="Đăng nhập bằng Google hoặc email để lưu điểm mỗi lần làm bài.">
-        {children}
-      </LoginGate>
-    </div>
-  );
-}
-
-
 export function ExamApp({
   initialScreen = "catalog",
   initialLevel = "TOPIK II",
@@ -242,9 +202,8 @@ export function ExamApp({
   const [audioGuideOpen, setAudioGuideOpen] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const confettiPlayedRef = useRef(false);
-  const listeningPath = section === "듣기" ? content?.audio ? playbackMediaPath(content.audio) : listeningAudioPath(examId, level) : undefined;
-  const { urls: listeningUrls, error: listeningMediaError } = useSignedMedia([listeningPath]);
-  const listeningSrc = signedUrl(listeningUrls, listeningPath);
+  const listeningSrc = section === "듣기" ? content?.audio ?? listeningAudioPath(examId, level) : undefined;
+  const listeningMediaError = "";
 
   useEffect(() => {
     if (initialScreen !== "result" || !answersLoaded || confettiPlayedRef.current) return;
@@ -436,7 +395,6 @@ export function ExamApp({
           window.sessionStorage.removeItem(
             answerStorageKey(nextExamId, nextLevel, nextSection),
           );
-          window.sessionStorage.removeItem(attemptStorageKey(nextExamId, nextLevel, nextSection));
           setLevel(nextLevel);
           setSection(nextSection);
           window.sessionStorage.removeItem(timerStorageKey(nextExamId, nextLevel, nextSection));
@@ -445,17 +403,12 @@ export function ExamApp({
       />
     );
   if (intro)
-    return requireExamLogin(
-      <IntroScreen
-        examId={examId}
-        level={level}
-        section={section}
-        onBegin={() => {
-          window.sessionStorage.removeItem(attemptStorageKey(examId, level, section));
-          window.location.assign(examRoute(examId, level, section));
-        }}
-      />,
-    );
+    return <IntroScreen
+      examId={examId}
+      level={level}
+      section={section}
+      onBegin={() => window.location.assign(examRoute(examId, level, section))}
+    />;
   if (!answersLoaded)
     return (
       <main className="exam-loading mascot-loading" role="status">
@@ -529,32 +482,7 @@ export function ExamApp({
               <b>{questionCount - Object.keys(answers).length}</b>
             </div>
           </div>
-          <ExamProgressPanel
-            examId={examId}
-            level={level}
-            section={section}
-            score={score}
-            correct={correctAnswers}
-            wrong={scoreSummary.wrong}
-            unanswered={scoreSummary.unanswered}
-          />
-          {level === "TOPIK II" && (
-            <TopikLevelForecastPanel score={score} section={section} />
-          )}
-          <section className="mt-5 rounded-2xl border border-[#dce7f5] bg-gradient-to-br from-[#f5f9ff] to-[#fff5f7] p-5 text-left" aria-labelledby="result-roadmap-title">
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <span className="text-[10px] font-black tracking-[.14em] text-[#d9284b]">LỘ TRÌNH TIẾP THEO</span>
-                <h2 id="result-roadmap-title" className="mt-1 text-xl font-black text-[#153d70]">Tiếp tục tiến bộ từng bước</h2>
-              </div>
-              <Link className="inline-flex items-center justify-center rounded-full bg-[#153d70] px-4 py-2 text-sm font-bold text-white no-underline" href="/study">Xem lộ trình học →</Link>
-            </div>
-            <div className="mt-5 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl bg-white/80 p-3"><b className="text-[#d9284b]">01</b><p className="mt-1 text-sm font-bold text-[#153d70]">Xem lại lỗi sai</p></div>
-              <div className="rounded-xl bg-white/80 p-3"><b className="text-[#d9284b]">02</b><p className="mt-1 text-sm font-bold text-[#153d70]">Luyện đúng dạng</p></div>
-              <div className="rounded-xl bg-white/80 p-3"><b className="text-[#d9284b]">03</b><p className="mt-1 text-sm font-bold text-[#153d70]">Làm đề tiếp theo</p></div>
-            </div>
-          </section>
+          <TopikLevelForecastPanel score={score} section={section} level={level} />
           <div className="result-actions">
             <button
               className="review-button"
@@ -578,7 +506,7 @@ export function ExamApp({
       </main>
     );
 
-  return requireExamLogin(
+  return (
     <main className="paper-page">
       {section === "듣기" && <ListeningGuide open={audioGuideOpen} playing={audioPlaying} error={audioError} onPlay={playListeningAudio} onClose={closeAudioGuide} />}
       <header className="paper-header">

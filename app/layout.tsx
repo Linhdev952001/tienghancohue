@@ -1,7 +1,4 @@
 import type { Metadata } from "next";
-import { Analytics } from "@vercel/analytics/next";
-import { ShadowingIntroPrompt } from "@/components/shadowing-intro-prompt";
-import { SupportCenter } from "@/components/support-center";
 import { LegacyPwaCleanup } from "@/components/legacy-pwa-cleanup";
 import {
   defaultDescription,
@@ -73,10 +70,7 @@ export default function RootLayout({
         <div id="main-content" tabIndex={-1}>
           {children}
         </div>
-        <ShadowingIntroPrompt />
-        <SupportCenter />
         <LegacyPwaCleanup />
-        <Analytics />
       </body>
     </html>
   );
