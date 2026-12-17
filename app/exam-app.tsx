@@ -33,9 +33,13 @@ function examDurationSeconds(level: string, section: string) {
 }
 
 function listeningAudioPath(examId: string, level: string) {
-  return level === "TOPIK I"
-    ? `/exams/${examId}/topik-i/listening/topik-i-${examId}-listening.mp3`
-    : `/exams/${examId}/listening/topik-${examId}-listening.mp3`;
+  const legacyPracticeAudio = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"].includes(examId);
+  if (level === "TOPIK I") {
+    return legacyPracticeAudio
+      ? `/exams/${examId}/listening/topik-i-${examId}-listening.mp3`
+      : `/exams/${examId}/topik-i/listening/topik-i-${examId}-listening.mp3`;
+  }
+  return `/exams/${examId}/listening/${legacyPracticeAudio ? `topik-i-${examId}` : `topik-${examId}`}-listening.mp3`;
 }
 
 function optionLayoutClass(options: string[]) {
